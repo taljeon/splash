@@ -110,7 +110,7 @@ class MainTests(unittest.TestCase):
             "edges": [0.0] * (self.P * self.C * self.C),
         }
 
-    def run_main(self, lattice: dict) -> tuple[int, str]:
+    def run_main(self, lattice: dict, *, empty_manifest=False) -> tuple[int, str]:
         directory = Path(tempfile.mkdtemp())
         root, golden, work = (
             directory / "root",
@@ -133,6 +133,8 @@ class MainTests(unittest.TestCase):
             json.dumps({"dflash_config": {"final_logit_softcapping": self.CAP}})
         )
         reference = self.golden(golden)
+        if empty_manifest:
+            (golden / "manifest.json").write_text(json.dumps({"prompts": {}}))
         (directory / "lattice.json").write_text(json.dumps(lattice or reference))
         # teacher-logits METALLIB ROOT TOKENS OUT --window END:ROWS ...: writes OUT-END.draft.json.
         teacher = directory / "teacher-logits"
@@ -158,6 +160,11 @@ class MainTests(unittest.TestCase):
         with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(output):
             status = draft_golden.main()
         return status, output.getvalue()
+
+    def test_an_empty_manifest_has_no_blocks_to_grade(self):
+        status, output = self.run_main({}, empty_manifest=True)
+        self.assertEqual(status, 1, output)
+        self.assertIn("no blocks to grade", output)
 
     def test_the_reference_lattice_passes(self):
         status, output = self.run_main({})
