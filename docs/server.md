@@ -42,6 +42,24 @@ a file over 50 GB comes over Xet only. Ctrl+C
 stops serving, and a second Ctrl+C stops the engine at once; stop before
 upgrading.
 
+### Download before serving
+
+From a source checkout, `make install` builds Splash, sets up its Python
+environment and prepares the model and its draft without starting the server.
+
+```sh
+make install MODEL=mlx-community/Qwen3.8-27B-4bit
+```
+
+Later, use the same model ID with `--offline` to start without contacting
+the Hub. If you set `REVISION`, `DRAFT_MODEL`, `DRAFT_REVISION` or
+`LANGUAGE_ONLY=1` at install time, pass the corresponding `--revision`,
+`--draft-model`, `--draft-revision` or `--language-only` flag when serving.
+
+```sh
+./splash serve --model mlx-community/Qwen3.8-27B-4bit --offline
+```
+
 ### Engine restarts and sleep
 
 An engine that fails is restarted at once. If it fails again within 60 s of
