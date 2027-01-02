@@ -329,6 +329,11 @@ turn. Keep it so:
   reorder them. Otherwise the prompt is read again from there.
 - Send the same `tools` in the same order, the keys of their schemas too: the model
   reads them as sent, before the conversation, so another order reads all of it again.
+- Muse Glimmer's template puts today's date near the start of the prompt. To
+  keep that prefix stable across midnight, send
+  `"chat_template_kwargs": {"current_date": null}` on every request from the
+  first turn. This omits the date. To keep the conversation's start date in
+  the prompt, send it instead of `null` on every turn, for example `"2027-01-02"`.
 - The model's template decides whether earlier reasoning stays: Qwen3.6 drops it
   after the next user message, unless `preserve_thinking` is true.
 - Prompt token counts may differ by a few from the text's own, as the reply counts
