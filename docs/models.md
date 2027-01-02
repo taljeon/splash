@@ -758,10 +758,17 @@ whole adapter. For example, an adapter that targets the routed experts'
 
 `rank_pattern` and `alpha_pattern` override `r` and `lora_alpha` for the modules
 whose name ends in the key, such as `linear_attn.out_proj`; two keys that disagree
-on a module are refused. A module is named `layers.N.`, `model.layers.N.` or
-`model.language_model.layers.N.` and the names above, after an optional
-`base_model.model.`. Muse Glimmer's `self_attn.gate_proj` is its attention's output
-gate, not the FFN's `mlp.gate_proj`.
+on a module are refused.
+
+A decoder module takes `layers.N.`, `model.layers.N.` or
+`model.language_model.layers.N.` before its name in the table. Muse Glimmer's
+`self_attn.gate_proj` is its attention's output gate, distinct from the FFN's
+`mlp.gate_proj`.
+
+The vocabulary head is `lm_head` without a layer prefix, even when the GGUF
+calls the weight `output.weight`. A head-only adapter can contain just
+`lm_head.lora_A.weight` and `lm_head.lora_B.weight`. Both head and decoder
+tensor names may start with `base_model.model.`.
 
 What it costs:
 
